@@ -121,6 +121,102 @@ TING CODE © 2026<br>เว็บไซต์แนะนำสินค้า�
 })();
 </script>
 
+<!-- TING CODE ADMIN LOGIN -->
+<section id="ting-admin" style="max-width:600px;margin:30px auto;padding:20px;background:#fff;border:1px solid #eee;border-radius:14px;font-family:Arial,sans-serif;">
+  <h2 style="color:#f36b21;margin-top:0;">TING CODE ADMIN</h2>
+  <p>เข้าสู่ระบบสำหรับผู้ดูแลเว็บไซต์</p>
+
+  <form id="ting-login-form">
+    <label>อีเมล</label>
+    <input id="ting-email" type="email" required
+      style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0 15px;border:1px solid #ddd;border-radius:8px;">
+
+    <label>รหัสผ่าน</label>
+    <input id="ting-password" type="password" required
+      style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0 15px;border:1px solid #ddd;border-radius:8px;">
+
+    <button type="submit"
+      style="width:100%;padding:13px;background:#f36b21;color:white;border:0;border-radius:8px;font-weight:bold;">
+      เข้าสู่ระบบ
+    </button>
+  </form>
+
+  <p id="ting-admin-message" role="status" style="margin-top:15px;"></p>
+  <div id="ting-admin-panel" hidden>
+    <h3>เข้าสู่ระบบ Admin สำเร็จ</h3>
+    <p>บัญชีนี้ผ่านการตรวจสอบสิทธิ์ผู้ดูแลแล้ว</p>
+    <button id="ting-logout" type="button"
+      style="padding:10px 18px;background:#444;color:white;border:0;border-radius:8px;">
+      ออกจากระบบ
+    </button>
+  </div>
+</section>
+
+<script>
+(function () {
+  const form = document.getElementById("ting-login-form");
+  const message = document.getElementById("ting-admin-message");
+  const panel = document.getElementById("ting-admin-panel");
+  const logout = document.getElementById("ting-logout");
+
+  if (!window.tingSupabase) {
+    message.textContent = "ไม่พบระบบเชื่อมต่อฐานข้อมูล";
+    return;
+  }
+
+  async function checkAdmin() {
+    const { data: sessionData } =
+      await tingSupabase.auth.getSession();
+
+    if (!sessionData.session) return;
+
+    const { data, error } =
+      await tingSupabase.rpc("is_admin");
+
+    if (error || data !== true) {
+      message.textContent = "บัญชีนี้ไม่มีสิทธิ์ Admin";
+      await tingSupabase.auth.signOut();
+      return;
+    }
+
+    form.hidden = true;
+    panel.hidden = false;
+    message.textContent = "ตรวจสอบสิทธิ์ผู้ดูแลสำเร็จ";
+  }
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    message.textContent = "กำลังตรวจสอบบัญชี...";
+
+    const email = document.getElementById("ting-email").value;
+    const password = document.getElementById("ting-password").value;
+
+    const { error } = await tingSupabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      message.textContent = "เข้าสู่ระบบไม่สำเร็จ: " + error.message;
+      return;
+    }
+
+    await checkAdmin();
+  });
+
+  logout.addEventListener("click", async function () {
+    await tingSupabase.auth.signOut();
+    form.hidden = false;
+    panel.hidden = true;
+    message.textContent = "ออกจากระบบแล้ว";
+    document.getElementById("ting-password").value = "";
+  });
+
+  checkAdmin();
+})();
+</script>
+<!-- END TING CODE ADMIN LOGIN -->
+
 </body>
 </html>
 
