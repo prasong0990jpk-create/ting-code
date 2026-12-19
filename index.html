@@ -69,6 +69,36 @@ footer{background:#222;color:white;text-align:center;padding:22px;font-size:12px
 <footer>
 TING CODE © 2026<br>เว็บไซต์แนะนำสินค้าและลิงก์ Affiliate
 </footer>
+  
+<!-- TING CODE: Supabase connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://uvywzqyeojdwsybmaoso.supabase.co/rest/v1/";
+  const SUPABASE_KEY = "sb_publishable_oZneQt72b_J2jKMm0tslCA_AcXXxtgk";
+
+  const tingSupabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  async function loadTingProducts() {
+    const { data, error } = await tingSupabase
+      .from("products")
+      .select("*")
+      .eq("is_published", true)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("โหลดสินค้าไม่สำเร็จ:", error.message);
+      return;
+    }
+
+    console.log("TING CODE products:", data);
+  }
+
+  loadTingProducts();
+</script>
+
 </body>
 </html>
 
