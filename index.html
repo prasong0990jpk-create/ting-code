@@ -76,7 +76,7 @@ TING CODE © 2026<br>เว็บไซต์แนะนำสินค้า�
   const SUPABASE_URL = "https://uvywzqyeojdwsybmaoso.supabase.co";
   const SUPABASE_KEY = "sb_publishable_oZneQt72b_J2jKMm0tslCA_AcXXxtgk";
 
-  const tingSupabase = window.supabase.createClient(
+  window.tingSupabase = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
   );
