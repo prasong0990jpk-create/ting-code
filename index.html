@@ -159,7 +159,7 @@ TING CODE © 2026<br>เว็บไซต์แนะนำสินค้า�
   const panel = document.getElementById("ting-admin-panel");
   const logout = document.getElementById("ting-logout");
 
-  if (!window.tingSupabase) {
+if (typeof tingSupabase === "undefined") {
     message.textContent = "ไม่พบระบบเชื่อมต่อฐานข้อมูล";
     return;
   }
