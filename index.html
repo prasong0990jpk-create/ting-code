@@ -145,6 +145,57 @@ TING CODE © 2026<br>เว็บไซต์แนะนำสินค้า�
   <div id="ting-admin-panel" hidden>
     <h3>เข้าสู่ระบบ Admin สำเร็จ</h3>
     <p>บัญชีนี้ผ่านการตรวจสอบสิทธิ์ผู้ดูแลแล้ว</p>
+    
+<div style="border-top:1px solid #eee;margin-top:20px;padding-top:15px;">
+  <h3>เพิ่มสินค้าใหม่</h3>
+
+  <form id="ting-product-form">
+    <label>ชื่อสินค้า *</label>
+    <input id="p-name" required maxlength="200"
+      style="display:block;width:100%;box-sizing:border-box;padding:11px;margin:7px 0 14px;">
+
+    <label>รายละเอียดสินค้า</label>
+    <textarea id="p-description" rows="3"
+      style="display:block;width:100%;box-sizing:border-box;padding:11px;margin:7px 0 14px;"></textarea>
+
+    <label>ลิงก์รูปภาพสินค้า</label>
+    <input id="p-image" type="url" placeholder="https://..."
+      style="display:block;width:100%;box-sizing:border-box;padding:11px;margin:7px 0 14px;">
+
+    <label>ราคาปัจจุบัน (บาท)</label>
+    <input id="p-price" type="number" min="0" step="0.01"
+      style="display:block;width:100%;box-sizing:border-box;padding:11px;margin:7px 0 14px;">
+
+    <label>ราคาเดิม (บาท)</label>
+    <input id="p-original-price" type="number" min="0" step="0.01"
+      style="display:block;width:100%;box-sizing:border-box;padding:11px;margin:7px 0 14px;">
+
+    <label>โค้ดส่วนลด (ถ้ามี)</label>
+    <input id="p-code"
+      style="display:block;width:100%;box-sizing:border-box;padding:11px;margin:7px 0 14px;">
+
+    <label>หมวดหมู่</label>
+    <input id="p-category" placeholder="เช่น แฟชั่น, เครื่องใช้ไฟฟ้า"
+      style="display:block;width:100%;box-sizing:border-box;padding:11px;margin:7px 0 14px;">
+
+    <label>ลิงก์ Shopee Affiliate *</label>
+    <input id="p-affiliate" type="url" required placeholder="https://..."
+      style="display:block;width:100%;box-sizing:border-box;padding:11px;margin:7px 0 14px;">
+
+    <label style="display:block;margin:12px 0;">
+      <input id="p-publish" type="checkbox">
+      เผยแพร่สินค้าบนเว็บไซต์ทันที
+    </label>
+
+    <button type="submit"
+      style="width:100%;padding:13px;background:#f36b21;color:white;border:0;border-radius:8px;font-weight:bold;">
+      บันทึกสินค้า
+    </button>
+  </form>
+
+  <p id="ting-product-message" role="status"></p>
+</div>
+
     <button id="ting-logout" type="button"
       style="padding:10px 18px;background:#444;color:white;border:0;border-radius:8px;">
       ออกจากระบบ
@@ -213,6 +264,42 @@ if (typeof tingSupabase === "undefined") {
   });
 
   checkAdmin();
+  document.getElementById("ting-product-form")
+  .addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const message = document.getElementById("ting-product-message");
+    const button = this.querySelector('button[type="submit"]');
+    button.disabled = true;
+    message.textContent = "กำลังบันทึกสินค้า...";
+
+    const product = {
+      name: document.getElementById("p-name").value.trim(),
+      description: document.getElementById("p-description").value.trim() || null,
+      image_url: document.getElementById("p-image").value.trim() || null,
+      price: document.getElementById("p-price").value || null,
+      original_price: document.getElementById("p-original-price").value || null,
+      discount_code: document.getElementById("p-code").value.trim() || null,
+      category: document.getElementById("p-category").value.trim() || null,
+      affiliate_url: document.getElementById("p-affiliate").value.trim(),
+      is_published: document.getElementById("p-publish").checked
+    };
+
+    try {
+      const { error } = await window.tingSupabase
+        .from("products")
+        .insert(product);
+
+      if (error) throw error;
+
+      message.textContent = "บันทึกสินค้าสำเร็จแล้ว ✓";
+      this.reset();
+    } catch (error) {
+      message.textContent = "บันทึกไม่สำเร็จ: " + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
 })();
 </script>
 <!-- END TING CODE ADMIN LOGIN -->
