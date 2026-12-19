@@ -99,6 +99,28 @@ TING CODE © 2026<br>เว็บไซต์แนะนำสินค้า�
   loadTingProducts();
 </script>
 
+<div id="ting-status" style="padding:12px;margin:15px;background:#fff3e8;border-radius:10px;color:#333;">
+  กำลังตรวจสอบการเชื่อมต่อ...
+</div>
+
+<script>
+(async function () {
+  const status = document.getElementById("ting-status");
+  try {
+    const { data, error } = await tingSupabase
+      .from("products")
+      .select("id")
+      .limit(1);
+
+    if (error) throw error;
+
+    status.textContent = "เชื่อมต่อ Supabase สำเร็จ ✓ | พบข้อมูล " + data.length + " รายการ";
+  } catch (error) {
+    status.textContent = "เชื่อมต่อไม่สำเร็จ: " + error.message;
+  }
+})();
+</script>
+
 </body>
 </html>
 
